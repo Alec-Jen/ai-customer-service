@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>立人-AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ============================================
+           🎨 配色方案 - 修改这里可以改变整体颜色
+           ============================================ */
+        :root {
+            /* 主色调 */
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            
+            /* 背景色 */
+            --bg-gradient-start: #f5f7fa;
+            --bg-gradient-end: #e4e8ec;
+            
+            /* 文字颜色 */
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            
+            /* 卡片悬停效果 */
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        /* ============================================
+           📐 布局设置
+           ============================================ */
+        :root {
+            /* Banner区域 */
+            --banner-padding: 0.8rem 0;
+            --banner-title-size: 1.8rem;
+            
+            /* 分类标签位置 */
+            --tabs-margin-bottom: 2rem;
+            
+            /* 卡片间距 */
+            --card-gap: 1.5rem;
+            
+            /* 底部区域 */
+            --footer-padding: 2rem 0;
+            --footer-margin-top: 3rem;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 50vh;
+        }
+        
+        /* Banner样式 */
+        .banner {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: var(--banner-padding);
+            margin-bottom: var(--banner-margin, 2rem);
+        }
+        .banner h1 {
+            font-size: var(--banner-title-size);
+            font-weight: 700;
+            margin-bottom: 0;
+        }
+        .banner .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        /* 登录按钮区域 */
+        .login-area {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+        }
+        
+        /* 服务卡片 */
+        .service-card {
+            transition: all 0.3s;
+            border: none;
+            border-radius: 12px;
+            background: white;
+            height: 100%;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-shadow);
+        }
+        .service-card a {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        /* 分类标题 */
+        .category-title {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin: 2rem 0 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--primary-color);
+            display: inline-block;
+        }
+        
+        /* 按钮样式 */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd6 0%, #6a4c93 100%);
+        }
+        
+        /* 标签页样式 */
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+        }
+        .nav-tabs .nav-link {
+            color: var(--primary-color);
+            border: none;
+        }
+        
+        /* Modal弹窗 */
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+        
+        /* 底部 */
+        footer {
+            background: #1f2937;
+            color: white;
+            padding: var(--footer-padding);
+            margin-top: var(--footer-margin-top);
+        }
+        footer a {
+            color: #9ca3af;
+            text-decoration: none;
+        }
+        footer a:hover {
+            color: white;
+        }
+        
+        /* 聊天嵌入区域 */
+        .chat-embed-wrapper {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 16px;
+            overflow: hidden;
+            min-height: 600px;
+            max-height: 80vh;
+        }
+        .chat-embed-header {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 20px;
+            color: white;
+        }
+        .chat-embed-header select {
+            padding: 6px 12px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .chat-embed-message.user .avatar {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+        .chat-embed-message.user .bubble {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        .chat-embed-input button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        /* 聊天气泡样式 - 手机端优化 */
+        .chat-embed-message {
+            display: flex;
+            gap: 10px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+        .chat-embed-message.user { flex-direction: row-reverse; margin-left: auto; }
+        .chat-embed-message .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .chat-embed-message .bubble {
+            padding: 12px 16px;
+            border-radius: 18px;
+            background: white;
+            color: #222;  /* 深色文字，手机也能看清 */
+            line-height: 1.6;
+            font-size: 1rem;  /* 增大字体 */
+            word-break: break-word;
+        }
+        .chat-embed-message.user .bubble {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        .chat-embed-message .bubble .file-download {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(40,167,69,0.3);
+        }
+        .chat-embed-message .bubble .file-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40,167,69,0.4);
+            color: white;
+        }
+        .chat-embed-message .bubble .file-download i {
+            font-size: 1.2rem;
+        }
+        
+        /* 输入框手机优化 */
+        .chat-embed-input {
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            gap: 10px;
+        }
+        .chat-embed-input input {
+            flex: 1;
+            padding: 14px 18px;
+            border-radius: 25px;
+            border: none;
+            background: white;
+            font-size: 1rem;  /* 增大输入框字体 */
+            outline: none;
+            color: #222;
+        }
+        .chat-embed-input button {
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+        }
+        
+        /* 欢迎语手机优化 */
+        .welcome-suggestions { text-align: center; color: rgba(255,255,255,0.8); padding: 30px; }
+        .welcome-suggestions span {
+            display: inline-block;
+            padding: 10px 18px;
+            margin: 6px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 22px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.95rem;  /* 增大快捷问题字体 */
+        }
+        .welcome-suggestions span:hover { background: rgba(255,255,255,0.25); }
+        
+        /* Skills标签 */
+        .skills-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding: 0 5px; }
+        .skill-tag {
+            padding: 4px 12px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .skill-tag:hover, .skill-tag.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border-color: rgba(255,255,255,0.4);
+        }
+        
+        /* 输入工具栏 */
+        .input-tools {
+            display: flex;
+            gap: 8px;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.05);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .input-tool-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .input-tool-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .input-tool-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* 图片预览 */
+        .image-preview-container {
+            display: flex;
+            gap: 8px;
+            padding: 8px 15px;
+            flex-wrap: wrap;
+        }
+        .image-preview {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .image-preview .remove-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        /* 模型信息提示 */
+        .model-info {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+        }
+        
+        /* 手机适配 */
+        @media (max-width: 576px) {
+            .chat-embed-wrapper { border-radius: 12px; }
+            .chat-embed-message { max-width: 90%; }
+            .chat-embed-message .bubble { font-size: 1.05rem; padding: 14px 16px; }
+            .chat-embed-message .avatar { width: 32px; height: 32px; font-size: 0.9rem; }
+            .chat-embed-input input { padding: 12px 16px; font-size: 1rem; }
+        }
+        
+        /* 打字动画 */
+        .chat-typing { display: flex; gap: 5px; }
+        .chat-typing span {
+            width: 8px; height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+        .chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+        .chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes bounce { 0%,80%,100%{transform:scale(0)} 40%{transform:scale(1)} }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================
+         🔧 网站配置 - 修改这里定制你的网站
+         ============================================ -->
+    <script>
+        // 站点基本配置
+        const SITE_CONFIG = {
+            // 公司信息
+            companyName: '立人-AI    智能导航 - 助力工作享受生活',
+            
+            // 联系方式
+            phone: '0314-3112333',
+            email: 'seals@lrdngs.com',
+            address: '河北省承德市承德县财富广场9号',
+            icpNumber: '冀ICP备140007413号-1',
+            
+            // 关于我们
+            aboutText: '立人电脑2008年始创，专注科技发展，引领时代潮流，提供信息化建设，计算机、网络工程、软件开发、AI智能解决方案等服务。',
+            
+            // 备案年份
+            copyrightYear: '2024-2026',
+        };
+        
+        // 服务分类配置 (标签页显示名称)
+        const CATEGORIES = [
+            { id: 'office', label: '办公AI', icon: '📊' },
+            { id: 'code', label: '编程AI', icon: '💻' },
+            { id: 'image', label: '图像AI', icon: '🎨' },
+            { id: 'video', label: '音视频', icon: '🎬' },
+            { id: 'writing', label: '写作AI', icon: '✍️' },
+        ];
+        
+        // AI服务数据
+        const SERVICES_DATA = {
+            chat: [],
+            code: [
+                { name: 'GitHub Copilot', url: 'https://github.com/features/copilot', desc: '代码补全，AI编程助手', color: '#238636' },
+                { name: 'Cursor', url: 'https://cursor.sh', desc: 'AI代码编辑器，VSCode竞品', color: '#7c3aed' },
+                { name: 'CodeGeex', url: 'https://codegeex.cn', desc: '国产AI编程助手，免费使用', color: '#06b6d4' },
+                { name: '通义灵码', url: 'https://tongyi.lingma.aliyun.com', desc: '阿里AI编程助手', color: '#00bfff' },
+                { name: 'Codeium', url: 'https://codeium.com', desc: '免费AI代码补全', color: '#09b6d2' },
+                { name: 'Replit', url: 'https://replit.com', desc: 'AI云端IDE', color: '#f26207' },
+            ],
+            image: [
+                { name: 'Midjourney', url: 'https://www.midjourney.com', desc: 'AI图像生成，艺术感强', color: '#5865f2' },
+                { name: 'Stable Diffusion', url: 'https://stability.ai', desc: '开源AI图像生成，可本地部署', color: '#9b59b6' },
+                { name: 'DALL-E 3', url: 'https://openai.com/dall-e-3', desc: 'OpenAI图像生成', color: '#10a37f' },
+                { name: 'Adobe Firefly', url: 'https://firefly.adobe.com', desc: 'Adobe AI图像编辑', color: '#ff0000' },
+                { name: '文心一格', url: 'https://yige.baidu.com', desc: '百度AI绘画', color: '#3199e8' },
+                { name: '通义万相', url: 'https://wanxiang.aliyun.com', desc: '阿里AI绘画', color: '#00bfff' },
+            ],
+            video: [
+                { name: 'Suno', url: 'https://suno.ai', desc: 'AI音乐生成', color: '#8b5cf6' },
+                { name: 'HeyGen', url: 'https://heygen.com', desc: 'AI数字人视频', color: '#10b981' },
+                { name: 'Runway', url: 'https://runwayml.com', desc: 'AI视频生成', color: '#00d4ff' },
+                { name: 'Pika', url: 'https://pika.art', desc: 'AI视频生成', color: '#f43f5e' },
+            ],
+            writing: [
+                { name: '秘塔写作猫', url: 'https://xiezuocat.com', desc: '国产AI写作', color: '#6366f1' },
+                { name: '讯飞写作', url: 'https://writing.flksx.com', desc: '科大讯飞AI写作', color: '#06b6d4' },
+                { name: 'Notion AI', url: 'https://notion.so', desc: '笔记AI整理', color: '#000000' },
+                { name: 'Grammarly', url: 'https://grammarly.com', desc: 'AI英语语法', color: '#15c39a' },
+            ],
+            office: [
+                { name: 'WPS AI', url: 'https://ai.wps.cn', desc: '金山WPS AI', color: '#f73131' },
+                { name: 'Microsoft Copilot', url: 'https://copilot.microsoft.com', desc: '微软Office AI', color: '#0078d4' },
+                { name: 'Gamma', url: 'https://gamma.app', desc: 'AI演示文稿', color: '#ff6b35' },
+                { name: 'ChatPDF', url: 'https://chatpdf.com', desc: 'PDF文档AI问答', color: '#4285f4' },
+            ]
+        };
+        
+        // 聊天助手配置
+        const CHAT_CONFIG = {
+            placeholder: '聊点什么...',
+            sendBtn: '发送',
+            welcomeMsg: '你好！我是立人小I',
+            suggestions: [                     
+                '今天天气怎么样？',
+                '推荐一部好看的电影',
+                '讲个笑话吧',
+                '帮我写一首诗'
+            ]
+        };
+        
+        // Skills配置
+        const SKILLS = [
+            { id: 'general', name: '💬 通用对话', desc: '闲聊问答' },
+            { id: 'code', name: '💻 编程助手', desc: '代码编写分析' },
+            { id: 'writing', name: '✍️ 写作助手', desc: '文章文案创作' },
+            { id: 'office', name: '📊 办公文档', desc: 'Word/Excel/PPT' },
+            { id: 'image', name: '🎨 图像处理', desc: '图片分析与生成' },
+            { id: 'translate', name: '🌐 翻译助手', desc: '多语言翻译' },
+            { id: 'analysis', name: '📈 数据分析', desc: '数据分析与可视化' },
+        ];
+        
+        let currentSkill = 'general';
+        let uploadedImages = [];
+        let voiceRecording = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+    </script>
+
+    <!-- 登录按钮 -->
+    <div class="login-area">
+        <button class="btn btn-outline-light" onclick="showAuthModal('login')" id="loginBtn">
+            <i class="bi bi-person-circle"></i> <span id="loginBtnText">登录</span>
+        </button>
+        <button class="btn btn-light d-none" onclick="logout()" id="userBtn">
+            <i class="bi bi-person"></i> <span id="usernameDisplay"></span>
+        </button>
+    </div>
+
+    <!-- Banner区域 -->
+    <div class="banner">
+        <div class="container d-flex justify-content-between align-items-center">
+            <h1 id="bannerTitle"></h1>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="container">
+        <!-- 对话窗口 - 直接显示 -->
+        <div class="chat-embed-wrapper mb-4">
+            <div class="chat-embed-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5>💬 立人小&nbsp;I</h5>
+                    <span class="model-info" id="currentModelInfo">🤖 模型信息</span>
+                </div>
+            </div>
+            
+            <!-- Skills选择 -->
+            <div class="skills-tags" id="skillsTags"></div>
+            
+            <!-- 图片预览区 -->
+            <div class="image-preview-container" id="imagePreviewContainer" style="display:none;"></div>
+            
+            <div class="chat-embed-messages" id="chatMessages">
+                <div class="welcome-suggestions" id="welcomeSuggestions"></div>
+            </div>
+            
+            <div class="chat-embed-input">
+                <input type="text" id="chatInput" placeholder="" onkeypress="if(event.key==='Enter')sendChat()">
+                <button id="chatSendBtn" onclick="sendChat()"></button>
+            </div>
+            
+            <!-- 输入工具栏 -->
+            <div class="input-tools">
+                <button class="input-tool-btn" onclick="toggleImageUpload()" title="上传图片">
+                    <i class="bi bi-image"></i>
+                </button>
+                <button class="input-tool-btn" onclick="startVoiceInput()" title="语音输入">
+                    <i class="bi bi-mic"></i>
+                </button>
+                <input type="file" id="imageInput" accept="image/*" multiple style="display:none;" onchange="handleImageUpload(this)">
+            </div>
+        </div>
+        
+        <!-- 分类标签 -->
+        <ul class="nav nav-tabs mb-3" id="categoryTabs" role="tablist"></ul>
+
+        <div class="tab-content" id="servicesContainer">
+            <div class="tab-pane fade show active" id="office"><div class="row g-4" id="officeList"></div></div>
+            <div class="tab-pane fade" id="code"><div class="row g-4" id="codeList"></div></div>
+            <div class="tab-pane fade" id="image"><div class="row g-4" id="imageList"></div></div>
+            <div class="tab-pane fade" id="video"><div class="row g-4" id="videoList"></div></div>
+            <div class="tab-pane fade" id="writing"><div class="row g-4" id="writingList"></div></div>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer>
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <h6><i class="bi bi-building"></i> <span id="footerAboutTitle">关于我们</span></h6>
+                    <p class="mb-1 small" id="footerAboutText"></p>
+                </div>
+                <div class="col-md-4">
+                    <h6 id="footerContactTitle">联系方式</h6>
+                    <p class="mb-1 small"><i class="bi bi-telephone"></i> <span id="footerPhone"></span></p>
+                    <p class="mb-1 small"><i class="bi bi-envelope"></i> <span id="footerEmail"></span></p>
+                    <p class="mb-0 small"><i class="bi bi-geo-alt"></i> <span id="footerAddress"></span></p>
+                </div>
+                <div class="col-md-4">
+                    <h6 id="footerIcpTitle">备案信息</h6>
+                    <p class="mb-0 small">© <span id="footerYear"></span> <span id="footerCompany"></span></p>
+                    <p class="mb-0 small" id="footerIcp"></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 登录注册 Modal -->
+    <div class="modal fade" id="authModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="authModalTitle">用户登录</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- 登录表单 -->
+                    <div id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="loginUsername" placeholder="请输入用户名">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">密码</label>
+                            <input type="password" class="form-control" id="loginPassword" placeholder="请输入密码">
+                        </div>
+                        <div class="alert alert-danger d-none" id="loginError"></div>
+                        <div class="alert alert-success d-none" id="loginSuccess"></div>
+                        <button type="button" class="btn btn-primary w-100" onclick="doLogin()">登录</button>
+                        <p class="text-center mt-3 mb-0">
+                            没有账号？<a href="#" onclick="showAuthModal('register')">立即注册</a>
+                        </p>
+                    </div>
+                    
+                    <!-- 注册表单 -->
+                    <div id="registerForm" style="display: none;">
+                        <div class="mb-3">
+                            <label class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="regUsername" placeholder="请输入用户名（至少3个字符）">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">密码</label>
+                            <input type="password" class="form-control" id="regPassword" placeholder="请输入密码（至少6个字符）">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">确认密码</label>
+                            <input type="password" class="form-control" id="regPassword2" placeholder="请再次输入密码">
+                        </div>
+                        <div class="alert alert-danger d-none" id="regError"></div>
+                        <div class="alert alert-success d-none" id="regSuccess"></div>
+                        <button type="button" class="btn btn-primary w-100" onclick="doRegister()">注册</button>
+                        <p class="text-center mt-3 mb-0">
+                            已有账号？<a href="#" onclick="showAuthModal('login')">立即登录</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let authModal;
+        
+        // ============ 初始化页面 ============
+        document.addEventListener('DOMContentLoaded', function() {
+            authModal = new bootstrap.Modal(document.getElementById('authModal'));
+            
+            // 初始化配置内容
+            initPageContent();
+            
+            // 渲染服务列表
+            renderServices();
+            
+            // 检查登录状态
+            checkLoginStatus();
+        });
+        
+        // 初始化页面内容
+        function initPageContent() {
+            // Banner
+            document.getElementById('bannerTitle').textContent = SITE_CONFIG.companyName;
+            
+            // 渲染Skills
+            renderSkills();
+            
+            // 更新模型信息
+            updateModelInfo();
+            
+            // 底部信息
+            document.getElementById('footerAboutText').textContent = SITE_CONFIG.aboutText;
+            document.getElementById('footerPhone').textContent = '电话: ' + SITE_CONFIG.phone;
+            document.getElementById('footerEmail').textContent = '邮箱: ' + SITE_CONFIG.email;
+            document.getElementById('footerAddress').textContent = SITE_CONFIG.address;
+            document.getElementById('footerYear').textContent = SITE_CONFIG.copyrightYear;
+            document.getElementById('footerCompany').textContent = SITE_CONFIG.companyName;
+            document.getElementById('footerIcp').textContent = SITE_CONFIG.icpNumber + '-1';
+            
+            // 聊天配置
+            document.getElementById('chatInput').placeholder = CHAT_CONFIG.placeholder;
+            document.getElementById('chatSendBtn').textContent = CHAT_CONFIG.sendBtn;
+            
+            // 欢迎语
+            const welcomeEl = document.getElementById('welcomeSuggestions');
+            let welcomeHtml = `<p style="font-size:1.1rem;color:white;margin-bottom:15px;">👋 ${CHAT_CONFIG.welcomeMsg}</p>`;
+            CHAT_CONFIG.suggestions.forEach(s => {
+                welcomeHtml += `<span onclick="sendChatMsg('${s}')">${s}</span>`;
+            });
+            welcomeEl.innerHTML = welcomeHtml;
+            
+            // 分类标签
+            const tabsContainer = document.getElementById('categoryTabs');
+            let tabsHtml = '';
+            CATEGORIES.forEach((cat, idx) => {
+                tabsHtml += `
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link ${idx === 0 ? 'active' : ''}" id="${cat.id}-tab" 
+                                data-bs-toggle="tab" data-bs-target="#${cat.id}" type="button">
+                            ${cat.icon} ${cat.label}
+                        </button>
+                    </li>
+                `;
+            });
+            tabsContainer.innerHTML = tabsHtml;
+        }
+        
+        // 渲染服务列表
+        function renderServices() {
+            for (const [category, services] of Object.entries(SERVICES_DATA)) {
+                const container = document.getElementById(category + 'List');
+                if (!container) continue;
+                
+                container.innerHTML = services.map(s => `
+                    <div class="col-md-4 col-lg-3">
+                        <div class="card service-card p-3">
+                            <a href="${s.url}" target="_blank">
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                         style="width: 40px; height: 40px; background: ${s.color}; color: white; font-weight: bold; font-size: 14px;">
+                                        ${s.name.charAt(0)}
+                                    </div>
+                                    <h6 class="mb-0">${s.name}</h6>
+                                </div>
+                                <p class="text-muted small mb-0">${s.desc}</p>
+                            </a>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // ============ 认证相关 ============
+        function showAuthModal(type) {
+            document.getElementById('authModalTitle').textContent = 
+                type === 'login' ? '用户登录' : '用户注册';
+            
+            // 隐藏所有表单
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+            
+            // 显示对应表单
+            if (type === 'login') document.getElementById('loginForm').style.display = 'block';
+            else if (type === 'register') document.getElementById('registerForm').style.display = 'block';
+            
+            // 清除提示
+            document.querySelectorAll('.alert').forEach(el => el.classList.add('d-none'));
+            authModal.show();
+        }
+        
+        function showError(elId, msg) {
+            const el = document.getElementById(elId);
+            el.textContent = msg;
+            el.classList.remove('d-none');
+            el.classList.remove('alert-success');
+            el.classList.add('alert-danger');
+        }
+        
+        function showSuccess(elId, msg) {
+            const el = document.getElementById(elId);
+            el.textContent = msg;
+            el.classList.remove('d-none');
+            el.classList.remove('alert-danger');
+            el.classList.add('alert-success');
+        }
+        
+        async function doLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                showError('loginError', '请填写用户名和密码');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                const data = await res.json();
+                if (data.code === 200 && data.data?.access_token) {
+                    localStorage.setItem('token', data.data.access_token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    showSuccess('loginError', '登录成功！');
+                    setTimeout(() => {
+                        authModal.hide();
+                        checkLoginStatus();
+                    }, 500);
+                } else {
+                    showError('loginError', data.detail || data.msg || '登录失败');
+                }
+            } catch(e) {
+                showError('loginError', '登录失败，请稍后重试');
+            }
+        }
+        
+        async function doRegister() {
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const password2 = document.getElementById('regPassword2').value;
+            
+            if (!username || username.length < 3) {
+                showError('regError', '用户名至少3个字符');
+                return;
+            }
+            if (!password || password.length < 6) {
+                showError('regError', '密码至少6个字符');
+                return;
+            }
+            if (password !== password2) {
+                showError('regError', '两次密码不一致');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                const data = await res.json();
+                if (data.code === 200) {
+                    showSuccess('regSuccess', '注册成功！即将跳转登录...');
+                    setTimeout(() => {
+                        showAuthModal('login');
+                        document.getElementById('loginUsername').value = username;
+                        document.getElementById('regUsername').value = '';
+                        document.getElementById('regPassword').value = '';
+                        document.getElementById('regPassword2').value = '';
+                    }, 1000);
+                } else {
+                    showError('regError', data.detail || data.msg || '注册失败');
+                }
+            } catch(e) {
+                showError('regError', '注册失败，请稍后重试');
+            }
+        }
+        
+        function checkLoginStatus() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            if (token && user) {
+                const userObj = JSON.parse(user);
+                document.getElementById('loginBtn').classList.add('d-none');
+                document.getElementById('userBtn').classList.remove('d-none');
+                document.getElementById('usernameDisplay').textContent = userObj.username;
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            document.getElementById('loginBtn').classList.remove('d-none');
+            document.getElementById('userBtn').classList.add('d-none');
+        }
+        
+        // ============ Skills功能 ============
+        function renderSkills() {
+            const container = document.getElementById('skillsTags');
+            let html = '';
+            SKILLS.forEach(skill => {
+                html += `<span class="skill-tag ${skill.id === currentSkill ? 'active' : ''}" 
+                    onclick="selectSkill('${skill.id}')" title="${skill.desc}">${skill.name}</span>`;
+            });
+            container.innerHTML = html;
+        }
+        
+        function selectSkill(skillId) {
+            currentSkill = skillId;
+            renderSkills();
+            const skill = SKILLS.find(s => s.id === skillId);
+            addChatMsg(`已切换到【${skill.name}】模式`, 'bot');
+        }
+        
+        function updateModelInfo() {
+            const modelNames = {
+                'qwen3:14b': '通义千问 Qwen3',
+                'glm4:latest': '智谱 GLM4',
+                'llama3': 'Meta Llama3',
+                'deepseek-r1:14b': 'DeepSeek R1'
+            };
+            document.getElementById('currentModelInfo').textContent = '🤖 ' + (modelNames[currentModel] || currentModel);
+        }
+        
+        // ============ 图片上传功能 ============
+        function toggleImageUpload() {
+            document.getElementById('imageInput').click();
+        }
+        
+        function handleImageUpload(input) {
+            const container = document.getElementById('imagePreviewContainer');
+            container.style.display = 'flex';
+            
+            for (let file of input.files) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgId = 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    uploadedImages.push({ id: imgId, data: e.target.result, file: file });
+                    
+                    const div = document.createElement('div');
+                    div.className = 'image-preview';
+                    div.id = imgId;
+                    div.innerHTML = `<img src="${e.target.result}"><button class="remove-btn" onclick="removeImage('${imgId}')">×</button>`;
+                    container.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            }
+            input.value = '';
+        }
+        
+        function removeImage(imgId) {
+            uploadedImages = uploadedImages.filter(img => img.id !== imgId);
+            document.getElementById(imgId).remove();
+            if (uploadedImages.length === 0) {
+                document.getElementById('imagePreviewContainer').style.display = 'none';
+            }
+        }
+        
+        // ============ 语音输入功能 ============
+        async function startVoiceInput() {
+            if (voiceRecording) {
+                stopVoiceInput();
+                return;
+            }
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    stream.getTracks().forEach(track => track.stop());
+                    
+                    // 这里暂时用文字提示，实际需要语音识别API
+                    addChatMsg('[语音消息已录制，点击发送]', 'user');
+                };
+                
+                mediaRecorder.start();
+                voiceRecording = true;
+                document.querySelector('[onclick="startVoiceInput()"]').innerHTML = '<i class="bi bi-stop-circle"></i>';
+                document.querySelector('[onclick="startVoiceInput()"]').style.background = 'rgba(255,100,100,0.3)';
+            } catch(e) {
+                alert('无法访问麦克风，请检查权限设置');
+            }
+        }
+        
+        function stopVoiceInput() {
+            if (mediaRecorder && voiceRecording) {
+                mediaRecorder.stop();
+                voiceRecording = false;
+                document.querySelector('[onclick="startVoiceInput()"]').innerHTML = '<i class="bi bi-mic"></i>';
+                document.querySelector('[onclick="startVoiceInput()"]').style.background = 'rgba(255,255,255,0.1)';
+            }
+        }
+        
+        // ============ 聊天功能 ============
+        const CHAT_API = 'https://ai.lrdngs.com/api';
+        let chatSession = 'sess_' + Date.now();
+        let currentModel = 'qwen3:14b';
+        
+        function sendChatMsg(text) {
+            document.getElementById('chatInput').value = text;
+            sendChat();
+        }
+        
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            
+            // 如果有上传图片，合并消息
+            let fullMsg = msg;
+            if (uploadedImages.length > 0) {
+                fullMsg = `[上传了${uploadedImages.length}张图片] ` + msg;
+            }
+            
+            if (!msg && uploadedImages.length === 0) return;
+            
+            document.getElementById('welcomeSuggestions').style.display = 'none';
+            addChatMsg(msg || '[图片消息]', 'user');
+            input.value = '';
+            
+            // 清空图片
+            uploadedImages = [];
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+            
+            const typing = addTyping();
+            document.getElementById('chatSendBtn').disabled = true;
+            
+            try {
+                const resp = await fetch(CHAT_API + '/chat/send', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({
+                        session_id: chatSession, 
+                        content: fullMsg,
+                        skill: currentSkill  // 传递当前技能
+                    })
+                });
+                const result = await resp.json();
+                typing.remove();
+                if (result.code === 200 && result.data) {
+                    const reply = result.data.reply || '';
+                    const media = result.data.reply_media;
+                    if (media && media.url) {
+                        const fileName = media.filename || '文件下载';
+                        const fileIcon = media.file_type === 'ppt' || fileName.endsWith('.pptx') ? 'fa-file-powerpoint' :
+                                        media.file_type === 'excel' || fileName.endsWith('.xlsx') ? 'fa-file-excel' :
+                                        media.file_type === 'word' || fileName.endsWith('.docx') ? 'fa-file-word' :
+                                        'fa-file-download';
+                        const fileIconClass = media.file_type === 'ppt' ? 'text-danger' :
+                                              media.file_type === 'excel' || fileName.endsWith('.xlsx') ? 'text-success' :
+                                              media.file_type === 'word' || fileName.endsWith('.docx') ? 'text-primary' : '';
+                        const downloadId = 'dl_' + Date.now();
+                        const downloadHtml = `<a href="javascript:void(0)" class="file-download" onclick="downloadFile('${media.url}', '${fileName}', '${downloadId}')" id="${downloadId}"><i class="fa ${fileIcon} ${fileIconClass}"></i> 下载 ${fileName}</a>`;
+                        addChatMsg(reply + downloadHtml, 'bot');
+                    } else {
+                        addChatMsg(reply, 'bot');
+                    }
+                } else {
+                    addChatMsg('抱歉出了点问题... 😅', 'bot');
+                }
+            } catch(e) {
+                typing.remove();
+                addChatMsg('网络不太稳定... 🔄', 'bot');
+            }
+            
+            document.getElementById('chatSendBtn').disabled = false;
+            input.focus();
+        }
+        
+        function addChatMsg(text, type) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-embed-message ' + type;
+            div.innerHTML = '<div class="avatar">' + (type==='bot'?'🤖':'😀') + '</div><div class="bubble">' + text.replace(/\n/g,'<br>') + '</div>';
+            container.appendChild(div);
+            scrollToBottom(container);
+        }
+        
+        function addTyping() {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-embed-message bot';
+            div.innerHTML = '<div class="avatar">🤖</div><div class="bubble chat-typing"><span></span><span></span><span></span></div>';
+            container.appendChild(div);
+            scrollToBottom(container);
+            return div;
+        }
+        
+        function scrollToBottom(container) {
+            requestAnimationFrame(() => {
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+        
+        async function downloadFile(url, filename, btnId) {
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 下载中...';
+                btn.style.pointerEvents = 'none';
+            }
+            try {
+                const fullUrl = url.startsWith('http') ? url : CHAT_API + url;
+                const response = await fetch(fullUrl);
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error('下载失败: ' + response.status + ' ' + text.substring(0, 100));
+                }
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(blobUrl);
+                if (btn) {
+                    btn.innerHTML = '<i class="fa fa-check"></i> 下载完成';
+                    btn.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+                }
+            } catch(e) {
+                console.error('Download error:', e);
+                if (btn) {
+                    btn.innerHTML = '<i class="fa fa-times"></i> 重试';
+                    btn.style.background = 'linear-gradient(135deg, #dc3545, #c82333)';
+                    btn.style.pointerEvents = 'auto';
+                }
+                alert('下载失败: ' + e.message);
+            }
+        }
+    </script>
+</body>
+</html>

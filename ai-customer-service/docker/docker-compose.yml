@@ -1,0 +1,53 @@
+# Docker Compose配置 - AI智能客服平台后端服务
+# 使用此文件在1Panel或命令行启动服务
+
+version: '3.8'
+
+services:
+  # AI客服后端API服务
+  ai-customer-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: ai-customer-service
+    restart: unless-stopped
+    ports:
+      - "13000:3000"  # 映射到13000端口，避免与其他服务冲突
+    environment:
+      # MongoDB连接 - 使用已部署的MongoDB（带认证）
+      - MONGODB_URL=mongodb://alec:lrgsrqc5@1Panel-mongodb-pf7Q:27017
+      - MONGODB_DATABASE=ai_customer_service
+      # LiteLLM连接 - 使用已部署的LiteLLM容器
+      - LITELLM_API_BASE=http://litellm:4000
+      # Ollama连接 - 使用已部署的Ollama容器
+      - OLLAMA_API_BASE=http://1Panel-ollama-NYva:11434
+      # DeepSeek API（需要填写您的API Key）
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      # 通义千问API（需要填写您的API Key）
+      - QWEN_API_KEY=${QWEN_API_KEY:-}
+      # 企业微信通知Webhook（需要填写）
+      - WECOM_WEBHOOK_URL=${WECOM_WEBHOOK_URL:-}
+      # 调试模式
+      - DEBUG=true
+      # 服务端口
+      - PORT=3000
+    volumes:
+      # 持久化上传文件
+      - ./data/uploads:/app/data/uploads
+      # 持久化日志
+      - ./logs:/app/logs
+    networks:
+      - ai-network
+      - 1panel-network  # 加入1Panel网络，可以访问MongoDB等
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  ai-network:
+    driver: bridge
+  1panel-network:
+    external: true  # 使用外部已存在的1Panel网络

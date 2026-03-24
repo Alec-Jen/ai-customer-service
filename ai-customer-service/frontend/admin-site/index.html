@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能客服平台 - 管理后台</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- 侧边栏 -->
+        <nav class="bg-dark text-white sidebar" id="sidebar-wrapper">
+            <div class="sidebar-heading py-3">
+                <i class="fas fa-robot mr-2"></i>AI客服平台
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="#dashboard" class="list-group-item list-group-item-action bg-dark text-white active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt mr-2"></i>数据看板
+                </a>
+                <a href="#conversations" class="list-group-item list-group-item-action bg-dark text-white" data-page="conversations">
+                    <i class="fas fa-comments mr-2"></i>对话记录
+                </a>
+                <a href="#leads" class="list-group-item list-group-item-action bg-dark text-white" data-page="leads">
+                    <i class="fas fa-handshake mr-2"></i>商机管理
+                </a>
+                <a href="#orders" class="list-group-item list-group-item-action bg-dark text-white" data-page="orders">
+                    <i class="fas fa-shopping-cart mr-2"></i>订单管理
+                </a>
+                <a href="#tickets" class="list-group-item list-group-item-action bg-dark text-white" data-page="tickets">
+                    <i class="fas fa-ticket-alt mr-2"></i>工单管理
+                </a>
+                <a href="#products" class="list-group-item list-group-item-action bg-dark text-white" data-page="products">
+                    <i class="fas fa-box mr-2"></i>商品管理
+                </a>
+                <a href="#services" class="list-group-item list-group-item-action bg-dark text-white" data-page="services">
+                    <i class="fas fa-cogs mr-2"></i>服务管理
+                </a>
+                <a href="#knowledge" class="list-group-item list-group-item-action bg-dark text-white" data-page="knowledge">
+                    <i class="fas fa-book mr-2"></i>知识库
+                </a>
+                <a href="#templates" class="list-group-item list-group-item-action bg-dark text-white" data-page="templates">
+                    <i class="fas fa-file-excel mr-2"></i>模板管理
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#admins" class="list-group-item list-group-item-action bg-dark text-white" data-page="admins">
+                    <i class="fas fa-user-shield mr-2"></i>管理员
+                </a>
+                <a href="#roles" class="list-group-item list-group-item-action bg-dark text-white" data-page="roles">
+                    <i class="fas fa-user-tag mr-2"></i>角色权限
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#settings" class="list-group-item list-group-item-action bg-dark text-white" data-page="settings">
+                    <i class="fas fa-cog mr-2"></i>系统设置
+                </a>
+            </div>
+        </nav>
+
+        <!-- 主内容 -->
+        <div id="page-content-wrapper" class="w-100">
+            <!-- 顶部导航 -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+                <button class="btn btn-primary" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="ml-auto d-flex align-items-center">
+                    <span class="mr-3 text-muted">
+                        <i class="fas fa-user mr-1"></i>
+                        <span id="current-user">管理员</span>
+                    </span>
+                    <button class="btn btn-outline-secondary btn-sm" id="btn-logout">
+                        <i class="fas fa-sign-out-alt mr-1"></i>退出
+                    </button>
+                </div>
+            </nav>
+
+            <!-- 页面内容区域 -->
+            <div class="container-fluid p-4" id="page-content">
+                <!-- 内容将通过JS动态加载 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/admin.js"></script>
+    
+    <!-- 工单详情 Modal -->
+    <div class="modal fade" id="ticketDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fas fa-ticket-alt mr-2"></i>工单详情</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body" id="ticketDetailContent">
+                    <div class="text-center py-4">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i> 加载中...
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-success" id="btn-resolve-ticket">
+                        <i class="fas fa-check mr-1"></i>标记已解决
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 分配工单 Modal -->
+    <div class="modal fade" id="assignTicketModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title"><i class="fas fa-user mr-2"></i>分配工单</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="assign-ticket-id">
+                    <div class="form-group">
+                        <label>选择处理人</label>
+                        <select class="form-control" id="assign-admin-select">
+                            <option value="">加载中...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>备注（可选）</label>
+                        <textarea class="form-control" id="assign-remark" rows="3" placeholder="处理说明..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="btn-confirm-assign">
+                        <i class="fas fa-check mr-1"></i>确认分配
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 商品管理 Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-box mr-2"></i><span id="productModalTitle">添加商品</span></h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="edit-product-id">
+                    <div class="form-group">
+                        <label>SKU编号 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="product-sku" placeholder="如: PRD-001">
+                    </div>
+                    <div class="form-group">
+                        <label>商品名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="product-name" placeholder="商品全称">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>品牌</label>
+                                <input type="text" class="form-control" id="product-brand" placeholder="品牌名称">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>分类</label>
+                                <input type="text" class="form-control" id="product-category" placeholder="商品分类">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>单价 <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="product-price" placeholder="0.00" step="0.01">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>单位</label>
+                                <input type="text" class="form-control" id="product-unit" placeholder="个/台/套" value="个">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>库存</label>
+                                <input type="number" class="form-control" id="product-stock" placeholder="0" value="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>规格</label>
+                        <input type="text" class="form-control" id="product-specs" placeholder="如: i5/8G/256G">
+                    </div>
+                    <div class="form-group">
+                        <label>描述</label>
+                        <textarea class="form-control" id="product-desc" rows="3" placeholder="商品详细描述..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-success" id="btn-save-product">
+                        <i class="fas fa-check mr-1"></i>保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 确认删除 Modal -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fas fa-trash mr-2"></i>确认删除</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body text-center">
+                    <p id="deleteConfirmText">确定要删除吗？此操作无法撤销。</p>
+                    <input type="hidden" id="delete-target-id">
+                    <input type="hidden" id="delete-target-type">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="btn-confirm-delete">
+                        <i class="fas fa-trash mr-1"></i>确认删除
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 知识库管理 Modal -->
+    <div class="modal fade" id="knowledgeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title"><i class="fas fa-book mr-2"></i><span id="knowledgeModalTitle">添加知识</span></h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="edit-knowledge-id">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>标题 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="knowledge-title" placeholder="知识标题">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>类型</label>
+                                <select class="form-control" id="knowledge-type">
+                                    <option value="article">文章</option>
+                                    <option value="faq">FAQ</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <input type="text" class="form-control" id="knowledge-category" placeholder="如: 电脑维修, 网络问题">
+                    </div>
+                    <div class="form-group">
+                        <label>关键词</label>
+                        <input type="text" class="form-control" id="knowledge-keywords" placeholder="用逗号分隔，如: 蓝屏, 死机">
+                    </div>
+                    <div class="form-group">
+                        <label>内容 <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="knowledge-content" rows="6" placeholder="知识内容..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-success" id="btn-save-knowledge">
+                        <i class="fas fa-check mr-1"></i>保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 商机详情 Modal -->
+    <div class="modal fade" id="leadDetailModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-white">
+                    <h5 class="modal-title"><i class="fas fa-handshake mr-2"></i>商机详情</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body" id="leadDetailContent">
+                    <div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i> 加载中...</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-success" id="btn-update-lead">
+                        <i class="fas fa-check mr-1"></i>保存修改
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 对话详情 Modal -->
+    <div class="modal fade" id="convDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fas fa-comments mr-2"></i>对话详情</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                    <div id="convDetailContent">
+                        <div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i> 加载中...</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

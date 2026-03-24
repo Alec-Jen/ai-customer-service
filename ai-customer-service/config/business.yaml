@@ -1,0 +1,76 @@
+# 业务分类配置
+
+categories:
+  - id: "computer"
+    name: "计算机产品/维修"
+    keywords: ["电脑", "笔记本", "台式机", "主机", "显示器", "显卡", "内存", "硬盘", "主板", "CPU", "蓝屏", "死机", "开不了机", "重装系统", "修电脑", "电脑维修"]
+    icon: "💻"
+    enabled: true
+    
+  - id: "consumable"
+    name: "耗材销售/维修"
+    keywords: ["墨盒", "硒鼓", "打印纸", "墨水", "碳粉", "耗材", "加粉", "打印机卡纸", "打印机维修", "复印机耗材"]
+    icon: "🖨️"
+    enabled: true
+    
+  - id: "network"
+    name: "网络建设/维护"
+    keywords: ["网络", "WiFi", "路由器", "交换机", "网线", "局域网", "组网", "网速慢", "上不了网", "网络故障"]
+    icon: "🌐"
+    enabled: true
+    
+  - id: "office"
+    name: "办公设备"
+    keywords: ["打印机", "复印机", "扫描仪", "投影仪", "碎纸机", "考勤机", "点钞机"]
+    icon: "📠"
+    enabled: true
+    
+  - id: "security"
+    name: "监控安防"
+    keywords: ["监控", "摄像头", "录像机", "安防", "NVR", "DVR", "门禁", "监控看不到", "监控坏了", "安装监控"]
+    icon: "📹"
+    enabled: true
+    
+  - id: "audio"
+    name: "音响设备"
+    keywords: ["音响", "音箱", "喇叭", "功放", "麦克风", "公共广播", "会议音响", "家庭影院", "KTV"]
+    icon: "🔊"
+    enabled: true
+    
+  - id: "document"
+    name: "文档设计"
+    keywords: ["标书", "方案", "表格", "文档", "排版", "打字", "复印", "装订", "名片"]
+    icon: "📄"
+    enabled: true
+
+# 意图类型
+intent_types:
+  - id: "chat"
+    name: "闲聊"
+    priority: 0
+    keywords: ["你好", "在吗", "嗨", "hi", "hello"]
+    
+  - id: "product_inquiry"
+    name: "产品咨询"
+    priority: 10
+    keywords: ["想买", "有没有", "多少钱", "价格", "报价", "产品"]
+    
+  - id: "service_booking"
+    name: "服务预约"
+    priority: 20
+    keywords: ["预约", "上门", "维修", "安装", "维护", "服务"]
+    
+  - id: "complaint"
+    name: "投诉反馈"
+    priority: 30
+    keywords: ["不行", "坏了", "没用", "差", "投诉", "问题"]
+    
+  - id: "cooperation"
+    name: "合作洽谈"
+    priority: 40
+    keywords: ["合作", "代理", "批发", "企业", "公司"]
+    
+  - id: "other"
+    name: "其他咨询"
+    priority: 100
+    keywords: []

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能客服平台 - 管理员登录</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            width: 400px;
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, #4a90d9 0%, #357abd 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .login-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .login-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .login-body {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .input-group-text {
+            background-color: #f8f9fa;
+            border-right: none;
+        }
+        
+        .form-control {
+            border-left: none;
+        }
+        
+        .form-control:focus {
+            border-color: #ced4da;
+            box-shadow: none;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        
+        .login-footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+        }
+        
+        .login-footer a {
+            color: #4a90d9;
+            text-decoration: none;
+        }
+        
+        .error-msg {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <h2><i class="fas fa-robot mr-2"></i>AI智能客服平台</h2>
+            <p>管理后台登录</p>
+        </div>
+        <div class="login-body">
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        </div>
+                        <input type="text" class="form-control" id="username" placeholder="请输入用户名" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        </div>
+                        <input type="password" class="form-control" id="password" placeholder="请输入密码" required>
+                    </div>
+                </div>
+                <div class="form-group form-check">
+                    <input type="checkbox" class="form-check-input" id="remember">
+                    <label class="form-check-label" for="remember">记住登录状态</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-login" id="btn-submit">
+                    <i class="fas fa-sign-in-alt mr-2"></i>登录
+                </button>
+                <div class="error-msg" id="error-msg"></div>
+            </form>
+        </div>
+        <div class="login-footer">
+            <small class="text-muted">默认账号: admin / admin123</small>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="js/config.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 检查是否已登录
+            const token = localStorage.getItem('admin_token');
+            if (token) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // 登录表单提交
+            $('#login-form').submit(async function(e) {
+                e.preventDefault();
+                
+                const username = $('#username').val().trim();
+                const password = $('#password').val();
+                const remember = $('#remember').is(':checked');
+                
+                if (!username || !password) {
+                    showError('请输入用户名和密码');
+                    return;
+                }
+                
+                const $btn = $('#btn-submit');
+                $btn.prop('disabled', true).html('<span class="loading"></span>登录中...');
+                
+                try {
+                    const response = await fetch(API_CONFIG.baseURL + '/admin/login?username=' + encodeURIComponent(username) + '&password=' + encodeURIComponent(password), {
+                        method: 'POST'
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.code === 200 && result.data?.access_token) {
+                        localStorage.setItem('admin_token', result.data.access_token);
+                        localStorage.setItem('admin_user', JSON.stringify(result.data.admin || result.data.user));
+                        
+                        if (remember) {
+                            localStorage.setItem('remember_user', username);
+                        }
+                        
+                        window.location.href = 'index.html';
+                    } else {
+                        showError(result.msg || '登录失败，请检查用户名和密码');
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    showError('网络请求失败，请检查服务器连接');
+                }
+                
+                $btn.prop('disabled', false).html('<i class="fas fa-sign-in-alt mr-2"></i>登录');
+            });
+            
+            // 显示错误
+            function showError(msg) {
+                const $error = $('#error-msg');
+                $error.text(msg).fadeIn();
+                setTimeout(() => $error.fadeOut(), 3000);
+            }
+            
+            // 自动填充记住的用户名
+            const savedUser = localStorage.getItem('remember_user');
+            if (savedUser) {
+                $('#username').val(savedUser);
+                $('#remember').prop('checked', true);
+            }
+        });
+    </script>
+</body>
+</html>

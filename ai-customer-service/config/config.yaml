@@ -1,0 +1,61 @@
+app:
+  name: "AI智能客服平台"
+  version: "1.0.0"
+  debug: true
+  host: "0.0.0.0"
+  port: 8000
+
+database:
+  mongodb:
+    host: "localhost"
+    port: 27017
+    database: "ai_customer_service"
+    username: ""
+    password: ""
+
+security:
+  secret_key: "your-secret-key-change-in-production"
+  algorithm: "HS256"
+  access_token_expire_minutes: 1440  # 24小时
+
+ai:
+  default_provider: "litellm"
+  timeout: 60
+  max_retries: 3
+  litellm:
+    api_base: "http://localhost:4000"
+  ollama:
+    api_base: "http://localhost:11434"
+  deepseek:
+    api_key: ""  # 需填写
+    api_base: "https://api.deepseek.com"
+  qwen:
+    api_key: ""  # 需填写
+    api_base: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+
+comfyui:
+  enabled: false
+  api_url: "http://localhost:8188"
+  api_key: ""
+
+notify:
+  wecom:
+    enabled: false
+    webhook_url: ""  # 企业微信机器人webhook
+
+upload:
+  max_size: 10485760  # 10MB
+  allowed_types:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".gif"
+    - ".mp3"
+    - ".mp4"
+    - ".pdf"
+    - ".doc"
+    - ".docx"
+  upload_dir: "./data/uploads"
+
+user:
+  guest_message_limit: 10  # 游客消息限制

@@ -1,0 +1,70 @@
+# AI Model Configuration
+
+models:
+  # 默认模型 - 闲聊
+  default: "qwen3:14b"
+  
+  # 可用模型列表
+  available:
+    # 本地Ollama模型
+    - name: "ollama/qwen3:14b"
+      provider: "ollama"
+      display_name: "Qwen3 (本地-通用)"
+      enabled: true
+      base_url: "http://1Panel-ollama-NYva:11434"
+      
+    - name: "ollama/glm4:latest"
+      provider: "ollama"
+      display_name: "GLM4 (本地-中文)"
+      enabled: true
+      base_url: "http://1Panel-ollama-NYva:11434"
+      
+    - name: "ollama/llama3"
+      provider: "ollama"
+      display_name: "Llama 3 (本地)"
+      enabled: true
+      base_url: "http://1Panel-ollama-NYva:11434"
+      
+    - name: "ollama/deepseek-r1:14b"
+      provider: "ollama"
+      display_name: "DeepSeek R1 (本地-推理)"
+      enabled: true
+      base_url: "http://1Panel-ollama-NYva:11434"
+    
+    # LiteLLM代理模型
+    - name: "deepseek/deepseek-chat"
+      provider: "litellm"
+      display_name: "DeepSeek (云端)"
+      enabled: false
+
+# 路由策略
+routing:
+  # 闲聊模式 - 使用本地模型
+  casual_priority:
+    - "ollama/qwen3:14b"
+    - "ollama/glm4:latest"
+    - "ollama/llama3"
+  
+  # 业务咨询
+  business_priority:
+    - "ollama/glm4:latest"
+    - "ollama/qwen3:14b"
+
+# 闲聊系统提示词
+casual_system_prompt: |
+  你是一个友善、有趣的年轻人AI助手。你可以：
+  - 像朋友一样聊天，聊电影、音乐、天气、生活
+  - 保持轻松愉快的对话氛围
+  - 适当使用emoji让对话更生动
+  - 用口语化的方式回答问题
+  - 如果遇到不懂的问题，坦诚承认并尝试帮助
+  - 不要太正式，保持自然和亲切
+  - 适当展现幽默感
+  - 中文回答，偶尔可以用一些网络用语
+
+# 提示词配置
+prompts:
+  system_prompt_file: "ai/prompts/system.txt"
+  intent_prompt_file: "ai/prompts/intent.txt"
+  business_prompt_file: "ai/prompts/business.txt"
+  memory_prompt_file: "ai/prompts/memory.txt"

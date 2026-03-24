@@ -1,0 +1,42 @@
+# 知识库配置
+
+knowledge:
+  # 知识库数据目录
+  data_dir: "./data/knowledge"
+  
+  # 启用向量搜索
+  vector_search:
+    enabled: false  # 需要安装向量数据库插件
+    embedding_model: "text-embedding-ada-002"
+    
+  # 缓存配置
+  cache:
+    enabled: true
+    ttl: 3600  # 缓存时间（秒）
+    
+  # 自动补充
+  auto_enrich:
+    enabled: true
+    max_results: 5  # 最多返回5条相关知识
+
+# 知识库类型
+types:
+  - id: "faq"
+    name: "常见问题"
+    description: "FAQ常见问题解答"
+    
+  - id: "product"
+    name: "商品知识"
+    description: "商品相关知识和介绍"
+    
+  - id: "service"
+    name: "服务知识"
+    description: "服务项目相关知识"
+    
+  - id: "troubleshooting"
+    name: "故障排查"
+    description: "常见故障排查指南"
+    
+  - id: "business"
+    name: "业务知识"
+    description: "公司业务相关知识"

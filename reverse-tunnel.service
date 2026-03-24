@@ -1,0 +1,13 @@
+[Unit]
+Description=SSH Reverse Tunnel to Cloud Server
+After=network.target
+
+[Service]
+Type=simple
+User=alec
+ExecStart=/home/alec/workspace/reverse-tunnel.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

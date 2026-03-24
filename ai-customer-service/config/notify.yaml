@@ -1,0 +1,53 @@
+# 通知渠道配置
+
+channels:
+  - id: "wecom"
+    name: "企业微信"
+    enabled: true
+    config:
+      webhook_url: ""  # 企业微信机器人webhook
+      mention_list: []  # 需要@的人员
+      
+  - id: "wechat"
+    name: "微信客服"
+    enabled: false
+    config:
+      app_id: ""
+      app_secret: ""
+      template_id: ""
+      
+  - id: "sms"
+    name: "短信"
+    enabled: false
+    config:
+      provider: "aliyun"  # aliyun, tencent, etc.
+      api_key: ""
+      sign_name: ""
+      
+  - id: "email"
+    name: "邮件"
+    enabled: false
+    config:
+      smtp_host: ""
+      smtp_port: 587
+      username: ""
+      password: ""
+      from_addr: ""
+
+# 通知触发规则
+triggers:
+  - event: "lead_created"
+    channels: ["wecom"]
+    template: "lead_notification"
+    
+  - event: "ticket_created"
+    channels: ["wecom"]
+    template: "ticket_notification"
+    
+  - event: "ticket_assigned"
+    channels: ["wecom"]
+    template: "ticket_assigned_notification"
+    
+  - event: "price_approval_needed"
+    channels: ["wecom"]
+    template: "price_approval_notification"
